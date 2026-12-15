@@ -139,11 +139,11 @@ function parseHealth(raw){
  if(!Object.keys(clean).length)throw Error('Нет данных');
  return {date:x.date,data:clean};
 }
-function importHealth(e){e.preventDefault();try{const x=parseHealth(new FormData(e.target).get('payload'));if(!confirm('Сохранить данные за '+x.date+'? Указанные поля будут обновлены.\n'+JSON.stringify(x.data,null,2)))return;const next={...db,health:{...db.health,[x.date]:{...db.health[x.date],...x.data}}};localStorage.setItem(key,JSON.stringify(next));db=next;selectDay(x.date);lifeNotice('Данные здоровья сохранены')}catch(err){alert('Импорт не выполнен: '+err.message)}}
+function importHealth(e){e.preventDefault();try{const raw=new FormData(e.target).get('payload'),p=JSON.parse(raw);if(p?.type==='life-os.targets.v1'){if(!p.data||typeof p.data!=='object'||Array.isArray(p.data))throw Error('Неверные цели');const limits={calories:20000,protein:2000,fat:2000,carbs:3000,water:30000},t={};for(const [k,v] of Object.entries(p.data)){if(!Object.hasOwn(limits,k)||typeof v!=='number'||!Number.isFinite(v)||v<=0||v>limits[k])throw Error('Некорректная цель: '+k);t[k]=v}if(!Object.keys(t).length)throw Error('Нет целей');if(!confirm('Обновить дневные цели?\n'+JSON.stringify(t,null,2)))return;const next={...db,healthTargets:{...db.healthTargets,...t}};localStorage.setItem(key,JSON.stringify(next));db=next;render();lifeNotice('Дневные цели сохранены');return;}const x=parseHealth(new FormData(e.target).get('payload'));if(!confirm('Сохранить данные за '+x.date+'? Указанные поля будут обновлены.\n'+JSON.stringify(x.data,null,2)))return;const next={...db,health:{...db.health,[x.date]:{...db.health[x.date],...x.data}}};localStorage.setItem(key,JSON.stringify(next));db=next;selectDay(x.date);lifeNotice('Данные здоровья сохранены')}catch(err){alert('Импорт не выполнен: '+err.message)}}
 
 render();if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(console.warn);
 </script><script id="life-update-script">
-const LIFE_BUILD='0.7.12';
+const LIFE_BUILD='0.7.13';
 document.getElementById('buildLabel').textContent='v'+LIFE_BUILD;
 let lifeNoticeTimer;
 function lifeNotice(message){const n=document.getElementById('updateNotice');n.textContent=message;n.hidden=false;clearTimeout(lifeNoticeTimer);lifeNoticeTimer=setTimeout(()=>n.hidden=true,4500)}
