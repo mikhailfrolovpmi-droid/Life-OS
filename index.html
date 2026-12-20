@@ -125,7 +125,7 @@ body.life-telemetry header{margin-bottom:8px}body.life-telemetry header h1{color
 .nr.nr-motion .nr-dial .nr-html-outer{-webkit-animation:nr-life-spin 3.8s linear infinite!important;animation:nr-life-spin 3.8s linear infinite!important}
 .nr.nr-motion .nr-dial .nr-html-inner{-webkit-animation:nr-life-spin-back 6s linear infinite!important;animation:nr-life-spin-back 6s linear infinite!important}
 .nr.nr-motion-off .nr-dial .nr-disc::after,.nr.nr-motion-off .nr-dial .nr-html-orbit{-webkit-animation:none!important;animation:none!important}
-</style></head><body><main><header><div class="brand"><h1>LIFE <span class="accent">OS</span></h1><small id="buildLabel" class="build-label">v2.4.9</small></div><div class="header-actions"><button type="button" id="refreshApp" aria-label="Обновить приложение" title="Проверить обновления" onclick="refreshLifeOS()"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button><button onclick="go('settings')" aria-label="Настройки">⚙</button></div></header><div id="updateNotice" role="status" aria-live="polite" hidden></div><div class="timeline" id="timeline"></div><input type="date" id="day" hidden><div id="view"></div></main><nav id="nav"></nav><dialog id="modal"><div id="form"></div></dialog><script>
+</style></head><body><main><header><div class="brand"><h1>LIFE <span class="accent">OS</span></h1><small id="buildLabel" class="build-label">v2.4.10</small></div><div class="header-actions"><button type="button" id="refreshApp" aria-label="Обновить приложение" title="Проверить обновления" onclick="refreshLifeOS()"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button><button onclick="go('settings')" aria-label="Настройки">⚙</button></div></header><div id="updateNotice" role="status" aria-live="polite" hidden></div><div class="timeline" id="timeline"></div><input type="date" id="day" hidden><div id="view"></div></main><nav id="nav"></nav><dialog id="modal"><div id="form"></div></dialog><script>
 const $=id=>document.getElementById(id), key='life-os-v01';const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};const initial=()=>({version:1,tasks:[],time:[],finance:{},habits:[],currency:'₽',trash:[]});let db;try{db=JSON.parse(localStorage.getItem(key))||initial()}catch{db=initial()}function migrate(x){x.health??={};x.diary??={};x.projects??=[];x.goals??=[];x.timer??=null;x.weights??=[30,25,20,15,10];x.targets??={minutes:240,income:0};return x} db=migrate(db);
 function parseLifeTime(value,day){
  if(typeof value!=='string'||!value.trim())return null;
@@ -255,7 +255,7 @@ setInterval(()=>{if(page==='tasks'&&!$('modal').open){let changed=false;document
 
 function healthTargets(){return db.healthTargets||{}}
 const HEALTH_COLORS={red:'#ff526c',amber:'#facc45',green:'#38e6a0',neutral:'#6ea8ff',missing:'#8490ab'};
-function nutritionStatus(value,target,reviewed=false){const c=HEALTH_COLORS;if(value==null||!Number.isFinite(+value)||!Number.isFinite(+target)||+target<=0)return {pct:null,color:c.missing};const raw=100*+value/+target;return {pct:Math.round(raw),color:!reviewed?c.neutral:raw<70?c.red:raw<90||raw>110?c.amber:c.green}}
+function nutritionStatus(value,target,reviewed=false){const c=HEALTH_COLORS;if(value==null||!Number.isFinite(+value)||!Number.isFinite(+target)||+target<=0)return {pct:null,color:c.missing};const raw=100*+value/+target;return {pct:raw<100?Math.floor(raw):raw>110?Math.ceil(raw):Math.round(raw),color:raw<100?c.red:raw>110?c.amber:c.green}}
 function sleepMinutesForDay(d){const completed=(db.time||[]).filter(t=>t.cat==='Сон'&&Number(t.minutes)>0&&((t.end&&parseLifeTime(t.end,t.date)!==null)?moscowDay(parseLifeTime(t.end,t.date))===d:t.date===d));if(completed.length)return completed.reduce((n,t)=>n+Number(t.minutes),0);const h=db.health[d]?.sleepHours;return h!=null&&Number.isFinite(+h)&&+h>0?+h*60:null}
 function sleepStatus(minutes){const c=HEALTH_COLORS;if(minutes==null||!Number.isFinite(minutes)||minutes<=0)return {pct:null,color:c.missing};return {pct:Math.round(minutes/480*100),color:minutes<360?c.red:minutes<480?c.amber:c.green}}
 function setNutritionReviewed(d,yes){if(yes&&!confirm('Подтверждаете, что за эти сутки всё питание и напитки записаны?'))return;db.health[d]={...db.health[d],nutritionReviewed:!!yes};save()}
@@ -469,7 +469,7 @@ function dashboard2(d){
 
 render();if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(console.warn);
 </script><script id="life-update-script">
-const LIFE_BUILD='2.4.9';
+const LIFE_BUILD='2.4.10';
 document.getElementById('buildLabel').textContent='v'+LIFE_BUILD;
 let lifeNoticeTimer;
 function lifeNotice(message){const n=document.getElementById('updateNotice');n.textContent=message;n.hidden=false;clearTimeout(lifeNoticeTimer);lifeNoticeTimer=setTimeout(()=>n.hidden=true,4500)}
